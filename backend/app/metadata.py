@@ -2,6 +2,9 @@
 import asyncio
 import json
 import os
+from collections import OrderedDict
+from time import monotonic
+from copy import deepcopy
 from urllib.request import Request, urlopen
 from urllib.parse import urlencode
 from urllib.error import HTTPError, URLError
@@ -15,11 +18,31 @@ class MetadataNotFound(Exception):
 class TMDB:
     def __init__(self, token: str | None = None):
         self.token = token or os.getenv("TMDB_READ_TOKEN")
+        self.cache = OrderedDict()
+        self.limit = asyncio.Semaphore(8)
+        self.max_entries = 512
 
     async def request(self, path: str, **params):
         if not self.token:
             raise MetadataUnavailable("Metadata provider not configured")
-        return await asyncio.to_thread(self._request, path, params)
+        key = (path, tuple(sorted(params.items())))
+        now = monotonic()
+        cached = self.cache.get(key)
+        if cached and now - cached[0] < 120:
+            self.cache.move_to_end(key)
+            return deepcopy(cached[1])
+        try:
+            async with self.limit:
+                result = await asyncio.to_thread(self._request, path, params)
+        except MetadataUnavailable:
+            if cached and monotonic() - cached[0] < 3600:
+                return deepcopy(cached[1])
+            raise
+        self.cache[key] = (monotonic(), result)
+        self.cache.move_to_end(key)
+        while len(self.cache) > self.max_entries:
+            self.cache.popitem(last=False)
+        return deepcopy(result)
 
     def _request(self, path, params):
         url = "https://api.themoviedb.org/3/" + path + "?" + urlencode(params)
