@@ -1,0 +1,2 @@
+import * as React from 'react';
+export function Separator({className='',decorative=true,...props}:React.ComponentProps<'div'>&{decorative?:boolean}){return <div role={decorative?'none':'separator'} aria-orientation={decorative?undefined:'horizontal'} className={'h-px w-full shrink-0 bg-current opacity-15 '+className} {...props}/>}
