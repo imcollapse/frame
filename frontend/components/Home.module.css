@@ -46,3 +46,5 @@
 .cards{gap:12px;padding:6px 5.1% 18px;scroll-padding-inline:5.1%;align-items:flex-start}.card,.collection .card,.ranked .card,.editorial .card{position:relative;flex:0 0 40vw;border-radius:12px;box-shadow:0 9px 20px #0006;outline:1px solid #ffffff13;outline-offset:-1px}.editorial .card{flex-basis:65vw}.ranked .card{flex-basis:46vw}.collection .card{flex-basis:44vw}.rank{font-size:36px;top:9px;left:10px}.card img{border-radius:inherit}
 .featureBanner{margin:20px 5.1% 44px;min-height:320px;padding:7%;border-radius:18px}.featureBanner h2{font-size:34px}.faq h2{font-size:28px}.faq summary{font-size:15px}.mobile{padding:12px 0 max(14px,env(safe-area-inset-bottom));background:#17151eeb;backdrop-filter:blur(20px);border-color:#b9b2d022}.mobile button{font-size:11px;min-width:52px;min-height:44px}.mobile button svg{width:25px;height:25px}
 }
+
+.youtubePreview{position:absolute;top:0;right:0;width:100%;height:auto;aspect-ratio:16/9;border:0;z-index:1;background:#090909}.hero:has(.youtubePreview) .shade{z-index:0}@media(min-width:701px){.youtubePreview{width:60%;top:8%;right:5%}}@media(max-width:700px){.youtubePreview{top:76px;right:5%;width:90%}}
